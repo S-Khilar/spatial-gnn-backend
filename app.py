@@ -7,6 +7,8 @@ import zipfile
 import os
 import uuid
 
+from backend.pipeline import run_pipeline
+
 
 
 os.makedirs("results", exist_ok=True)
@@ -64,7 +66,17 @@ async def run_analysis(file: UploadFile):
 
         from backend.pipeline import run_pipeline
 
-        adata = run_pipeline(dataset_path)
+        job_id = str(uuid.uuid4())
+
+        output_dir = os.path.join(
+            "results",
+            job_id
+        )
+        os.makedirs(output_dir, exist_ok=True)
+        adata = run_pipeline(
+        dataset_path,
+        output_dir
+        )
         print("Pipeline completed successfully.")
 
         output_dir = os.path.join("results", "output")
@@ -99,13 +111,12 @@ async def run_analysis(file: UploadFile):
             "n_cells": adata.n_obs,
             "n_genes": adata.n_vars,
             "images": {
-                "spatial": f"http://127.0.0.1:8000/{output_dir}/spatial_clusters.png",
-                "umap": f"http://127.0.0.1:8000/{output_dir}/umap.png",
-                "markers": f"http://127.0.0.1:8000/{output_dir}/marker_genes.png",
-                "gene_expression": f"http://127.0.0.1:8000/{output_dir}/top_gene_spatial.png",
-                "svg": f"http://127.0.0.1:8000/{output_dir}/spatial_variable_genes.png",
-                "attention": f"http://127.0.0.1:8000/{output_dir}/attention_histogram.png",
-                #"attention_spatial": f"http://127.0.0.1:8000/{output_dir}/attention_spatial.png"
+                "spatial": f"http://127.0.0.1:8000/results/{job_id}/spatial_clusters.png",
+                "umap": f"http://127.0.0.1:8000/results/{job_id}/umap.png",
+                "markers": f"http://127.0.0.1:8000/results/{job_id}/marker_genes.png",
+                "gene_expression": f"http://127.0.0.1:8000/results/{job_id}/top_gene_spatial.png",
+                "svg": f"http://127.0.0.1:8000/results/{job_id}/spatial_variable_genes.png",
+                "attention": f"http://127.0.0.1:8000/results/{job_id}/attention_histogram.png"
             },
             
             "interactive": {
@@ -125,12 +136,12 @@ async def run_analysis(file: UploadFile):
             },
             
             "downloads": {
-                "clusters": f"http://127.0.0.1:8000/results/output/clusters.csv",
-                "markers": f"http://127.0.0.1:8000/results/output/marker_genes.csv",
-                "svg": f"http://127.0.0.1:8000/results/output/spatial_variable_genes.csv"
+                "clusters": f"http://127.0.0.1:8000/results/{job_id}/clusters.csv",
+                "markers": f"http://127.0.0.1:8000/results/{job_id}/marker_genes.csv",
+                "svg": f"http://127.0.0.1:8000/results/{job_id}/spatial_variable_genes.csv"
             },
             
-            "report": "http://127.0.0.1:8000/results/output/Spatial_GNN_Report.pdf"
+            "report": f"http://127.0.0.1:8000/results/{job_id}/Spatial_GNN_Report.pdf"
             
         }
         

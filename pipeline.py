@@ -36,7 +36,7 @@ def save_plots(adata, output_dir):
 
 
 
-def run_pipeline(data_path):
+def run_pipeline(data_path, output_dir):
     import scanpy as sc
     import squidpy as sq
     import os
@@ -51,7 +51,7 @@ def run_pipeline(data_path):
     
     
     adata.var_names_make_unique()
-    output_dir = os.path.join("results", "output")
+    # output_dir = os.path.join("results", "output")
     os.makedirs(output_dir, exist_ok=True)
     
     
